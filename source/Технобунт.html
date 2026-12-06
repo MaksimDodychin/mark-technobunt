@@ -3065,7 +3065,7 @@ addEventListener('pointercancel', endPointer);
 function endPointer(e) {
   if (aim && e.pointerId === aim.id) {
     aim.btn.classList.remove('press','armed');
-    fireRemote(aim.act, aim.x, aim.y);
+    if(e.type!=='pointercancel') fireRemote(aim.act, aim.x, aim.y);
     aim = null; hideBeam();
   }
   if (look && e.pointerId === look.id) look = null;
@@ -4253,6 +4253,15 @@ window.__мкИгра = {
   убрать(g) { scene.remove(g); },
 };
 
+
+// Отпускаем управление, если браузер не прислал keyup/pointerup при уходе из игры.
+function resetFocusInput(){
+  for (const k of Object.keys(keys)) keys[k] = false;
+  look=null;stickId=null;stickVec.x=stickVec.y=0;$('knob').style.transform='';
+  if(aim){aim.btn.classList.remove('press','armed');aim=null;hideBeam();}
+}
+addEventListener('blur',resetFocusInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetFocusInput();});
 window.__dbg = {
   get state(){ return state; },
   finalNews(){ показатьФинальныйВыпуск(); return true; }, get level(){ return level; },
